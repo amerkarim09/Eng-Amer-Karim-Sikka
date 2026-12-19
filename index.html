@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eng Amer Karim — Sikka | سكة: قطار الليل</title>
+<meta name="description" content="سكة: قطار بالليل — شباك قطار بمنظر بيمشي، تحكم في السرعة، اكتب محطتك، واسمع صوت السكة. من Eng Amer Karim.">
+<style>
+  :root{--ink:#eaf0f4;--dim:#98a6b2;--line:rgba(160,190,215,.18);--accent:#9fd8a8;--gold:#f0cf94;--bg:#06090c}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  header{position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);background:linear-gradient(180deg,rgba(6,9,12,.95),rgba(6,9,12,.62));border-bottom:1px solid var(--line)}
+  .bar{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .brand{display:flex;flex-direction:column;line-height:1.15}
+  .brand b{font-size:15px}
+  .brand span{font-size:11.5px;color:var(--dim)}
+  nav{display:flex;flex-wrap:wrap;gap:6px}
+  nav button{background:transparent;border:1px solid var(--line);color:var(--dim);padding:7px 12px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer;transition:.18s}
+  nav button:hover{color:var(--ink);border-color:rgba(159,216,168,.5)}
+  nav button.on{color:#07130a;background:var(--accent);border-color:var(--accent);font-weight:700}
+  main{max-width:1080px;margin:0 auto;padding:0 14px 60px}
+  section{padding:26px 0 8px;scroll-margin-top:78px}
+  h1{font-size:clamp(23px,5.4vw,42px);margin:16px 0 6px;line-height:1.2}
+  h1 small{display:block;font-size:clamp(13px,3vw,17px);color:var(--dim);font-weight:400;margin-top:8px;line-height:1.7}
+  h2{font-size:clamp(17px,3.4vw,22px);margin:0 0 6px}
+  p{line-height:1.85;color:#cfdae2;margin:8px 0}
+  .muted{color:var(--dim);font-size:13.5px}
+  .cab{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#04070a;touch-action:none;box-shadow:0 22px 60px -30px #000}
+  #cab canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+  #view{z-index:1}
+  #glass{z-index:2;pointer-events:none}
+  #touch{z-index:3;touch-action:none;cursor:grab}
+  .hud{position:absolute;z-index:4;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(6,12,16,.74);border:1px solid var(--line);padding:5px 10px;border-radius:999px;color:#e2edf3}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button.act{font:inherit;font-size:13.5px;padding:10px 16px;border-radius:12px;cursor:pointer;background:rgba(159,216,168,.12);color:var(--ink);border:1px solid rgba(159,216,168,.4);transition:.16s}
+  button.act:hover{background:rgba(159,216,168,.22)}
+  button.act.ghost{background:transparent;border-color:var(--line);color:var(--dim)}
+  button.act.gold{background:rgba(240,207,148,.16);border-color:rgba(240,207,148,.5);color:#fdf1dc}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:16px}
+  .card{background:rgba(12,20,26,.6);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:15px}
+  .card p{font-size:13.5px;margin:4px 0}
+  input[type=text],input[type=range]{width:100%}
+  input[type=text]{padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(8,14,18,.85);color:var(--ink);font:inherit;font-size:14px}
+  input[type=range]{accent-color:var(--accent);margin:8px 0}
+  .log{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:190px;overflow:auto}
+  .log div{border-right:2px solid rgba(159,216,168,.5);padding:4px 10px 4px 0;color:#dbe8e0}
+  footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 14px 40px;text-align:center;color:var(--dim);font-size:12.5px}
+  footer b{color:var(--ink)}
+  .toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translate(-50%,20px);background:rgba(8,16,20,.96);border:1px solid rgba(159,216,168,.45);color:#eaf4ee;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:520px){.bar{padding:10px 12px}nav button{padding:6px 10px;font-size:12px}.hud{left:8px;bottom:8px;font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><b>Eng Amer Karim</b><span>سكة · قطار الليل</span></div>
+    <nav id="nav">
+      <button data-go="s-train" class="on">الشباك</button>
+      <button data-go="s-station">المحطة</button>
+      <button data-go="s-sound">صوت السكة</button>
+      <button data-go="s-about">عن الموقع</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="s-train">
+    <h1>سكة
+      <small>شباك قطار بالليل. المنظر بيمشي، والبيوت بنورها بتعدّي، والقطر ماشي.</small>
+    </h1>
+    <div class="cab" id="cab">
+      <canvas id="view"></canvas>
+      <canvas id="glass"></canvas>
+      <canvas id="touch"></canvas>
+      <div class="hud">
+        <span id="hudSpeed">السرعة: 80 كم/س</span>
+        <span id="hudKm">المسافة: 0 كم</span>
+        <span id="hudTime">الساعة: --:--</span>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="act gold" id="btnFaster">أسرع</button>
+      <button class="act" id="btnSlower">أهدى</button>
+      <button class="act ghost" id="btnWhistle">صفّارة القطر</button>
+    </div>
+    <p class="muted">المنظر بيمشي لوحده: تلال، بيوت بنور، أعمدة كهربا، ونور القمر. المسافة بتزيد مع السرعة، والساعة بتعدّي. جرّب تسحب بإصبعك على الشباك تشوف المنظر بيتحرك معاك.</p>
+  </section>
+
+  <section id="s-station">
+    <h2>المحطة</h2>
+    <p>اكتب اسم محطة وهتظهر على لوحة المحطة في المشهد، وتتسجل في دفتر الرحلة.</p>
+    <input type="text" id="stationInput" maxlength="40" placeholder="مثال: محطة الفجر" aria-label="اسم المحطة">
+    <div class="tools">
+      <button class="act gold" id="btnStation">اعلن المحطة</button>
+      <button class="act" id="btnNextStop">المحطة اللي بعدها</button>
+      <button class="act ghost" id="btnClearLog">امسح الدفتر</button>
+    </div>
+    <div class="log" id="stationLog"><div class="muted">لسه مفيش محطة.</div></div>
+  </section>
+
+  <section id="s-sound">
+    <h2>صوت السكة</h2>
+    <p>صوت السكة والصفّارة كلهم متولّدين في المتصفح، مفيش أي ملف صوت في الموقع.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>صوت السكة</h3>
+        <div class="tools">
+          <button class="act" id="btnRailOn">شغّل السكة</button>
+          <button class="act ghost" id="btnRailOff">اقفل السكة</button>
+        </div>
+        <p class="muted" id="railState">صوت السكة مقفول.</p>
+      </div>
+      <div class="card">
+        <h3>الصفّارة</h3>
+        <div class="tools"><button class="act gold" id="btnWhistle2">صفّر</button></div>
+        <p class="muted" id="whistleCount">عدد الصفّرات: 0</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-about">
+    <h2>عن الموقع</h2>
+    <p>سكة مشهد قطار مرسوم بالكود على canvas. المنظر والبيوت والأعمدة والنور كله محسوب في المتصفح، ومفيش صور ولا فيديو ولا أي شخص تاني في الموقع.</p>
+    <p>الموقع من تصميم وبرمجة <b>Eng Amer Karim</b>، وبيشتغل على الموبايل والكمبيوتر من غير تسجيل ولا بيانات بتتبعت لحد.</p>
+    <div class="grid">
+      <div class="card"><h3>حركة</h3><p class="muted">منظر بيمشي وأعمدة بتعدّي وبيوت بنور.</p></div>
+      <div class="card"><h3>تفاعل</h3><p class="muted">تتحكم في السرعة وتسحب المنظر بإيدك.</p></div>
+      <div class="card"><h3>صوت</h3><p class="muted">سكة وصفّارة، كله متولّد في المتصفح.</p></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <b>Eng Amer Karim</b> · سكة · قطار الليل
+  <div class="muted" style="margin-top:6px">مفيش صور ولا فيديو. كل حاجة مرسومة بالكود.</div>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var cab=document.getElementById('cab');
+var cV=document.getElementById('view'),cGl=document.getElementById('glass'),cT=document.getElementById('touch');
+var V=cV.getContext('2d'),Gl=cGl.getContext('2d'),Tc=cT.getContext('2d');
+var W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+var speed=80,targetSpeed=80,dist=0,t=0,dragging=false,lastX=0,dragVel=0;
+var hills=[],houses=[],poles=[],stars=[],rails=0,whistles=0,station='';
+var railOn=false;
+
+function toast(m){var el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on')},1800);}
+
+function resize(){
+  var r=cab.getBoundingClientRect();
+  var h=Math.max(280,Math.min(Math.round(window.innerHeight*0.54),540));
+  cab.style.height=h+'px';
+  W=Math.round(r.width)||cab.clientWidth; H=h;
+  [cV,cGl,cT].forEach(function(c){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';});
+  V.setTransform(DPR,0,0,DPR,0,0);Gl.setTransform(DPR,0,0,DPR,0,0);Tc.setTransform(DPR,0,0,DPR,0,0);
+  build();
+}
+window.addEventListener('resize',function(){clearTimeout(resize._t);resize._t=setTimeout(resize,160);});
+
+function build(){
+  hills.length=0;
+  for(var i=0;i<5;i++)hills.push({x:Math.random(),w:0.4+Math.random()*0.5,h:0.10+Math.random()*0.14});
+  houses.length=0;
+  for(var j=0;j<26;j++)houses.push({x:Math.random(),y:0.55+Math.random()*0.13,s:0.9+Math.random()*1.5,lit:Math.random()>0.25});
+  poles.length=0;
+  for(var k=0;k<14;k++)poles.push({x:Math.random()});
+  stars.length=0;
+  for(var s=0;s<70;s++)stars.push({x:Math.random(),y:Math.random()*0.42,r:0.4+Math.random()*1.2,a:0.2+Math.random()*0.6});
+}
+
+function wrap(v){return v-Math.floor(v);}
+
+function drawView(dt){
+  var g=V.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#050810');g.addColorStop(.45,'#0a1420');g.addColorStop(.55,'#0d1a24');g.addColorStop(1,'#060d12');
+  V.fillStyle=g;V.fillRect(0,0,W,H);
+  for(var s=0;s<stars.length;s++){
+    var st=stars[s];
+    V.beginPath();V.fillStyle='rgba(210,228,245,'+(st.a*0.85)+')';
+    V.arc(st.x*W,st.y*H,st.r,0,6.284);V.fill();
+  }
+  V.beginPath();V.fillStyle='rgba(236,244,255,0.92)';V.arc(W*0.24,H*0.18,Math.max(10,W*0.016),0,6.284);V.fill();
+  var mg=V.createRadialGradient(W*0.24,H*0.18,4,W*0.24,H*0.18,W*0.4);
+  mg.addColorStop(0,'rgba(220,235,255,0.28)');mg.addColorStop(1,'rgba(0,0,0,0)');
+  V.fillStyle=mg;V.fillRect(0,0,W,H);
+  var mv=(dist*0.6)%1;
+  for(var i=0;i<hills.length;i++){
+    var hh=hills[i];
+    var hx=wrap(hh.x-mv*0.3)*W*1.4-W*0.2;
+    V.fillStyle='rgba(10,18,26,0.95)';
+    V.beginPath();
+    V.moveTo(hx-W*0.35,H*0.62);
+    V.quadraticCurveTo(hx,H*0.62-hh.h*H*1.6,hx+W*0.35,H*0.62);
+    V.closePath();V.fill();
+  }
+  // houses
+  for(var j=0;j<houses.length;j++){
+    var hs=houses[j];
+    var x=wrap(hs.x-mv)*W*1.2-W*0.1;
+    var y=hs.y*H, w=30*hs.s, hh2=22*hs.s;
+    V.fillStyle='rgba(9,15,21,0.98)';
+    V.fillRect(x-w/2,y-hh2,w,hh2);
+    V.beginPath();
+    V.moveTo(x-w/2-2,y-hh2);V.lineTo(x,y-hh2-6*hs.s);V.lineTo(x+w/2+2,y-hh2);V.closePath();V.fill();
+    if(hs.lit){
+      var wg=V.createRadialGradient(x,y-hh2/2,1,x,y-hh2/2,w*0.9);
+      wg.addColorStop(0,'rgba(255,206,140,0.42)');
+      wg.addColorStop(1,'rgba(255,190,110,0)');
+      V.fillStyle=wg;V.beginPath();V.arc(x,y-hh2/2,w*0.9,0,6.284);V.fill();
+      V.fillStyle='rgba(255,222,164,0.95)';
+      V.fillRect(x-w/4,y-hh2+4,Math.max(3,w/4.5),Math.max(3,hh2/3.2));
+    }
+  }
+  // ground + rails
+  V.fillStyle='rgba(6,11,15,1)';V.fillRect(0,H*0.68,W,H*0.32);
+  rails=(rails+speed*dt*0.02)%1;
+  V.strokeStyle='rgba(120,140,155,0.35)';V.lineWidth=2;
+  for(var r=0;r<2;r++){
+    V.beginPath();
+    V.moveTo(0,H*(0.76+r*0.07));V.lineTo(W,H*(0.76+r*0.07));V.stroke();
+  }
+  V.strokeStyle='rgba(90,110,125,0.28)';V.lineWidth=1.4;
+  for(var q=0;q<26;q++){
+    var tx=wrap(q/26-rails)*W;
+    V.beginPath();V.moveTo(tx,H*0.76);V.lineTo(tx,H*0.83);V.stroke();
+  }
+  // poles
+  for(var p=0;p<poles.length;p++){
+    var px=wrap(poles[p].x-mv)*W*1.2-W*0.1;
+    V.strokeStyle='rgba(16,26,34,1)';V.lineWidth=3;
+    V.beginPath();V.moveTo(px,H*0.70);V.lineTo(px,H*0.34);V.stroke();
+    V.lineWidth=1.4;V.strokeStyle='rgba(30,45,55,0.9)';
+    V.beginPath();V.moveTo(px-10,H*0.38);V.lineTo(px+10,H*0.38);V.stroke();
+  }
+  // station sign
+  if(station){
+    V.save();
+    V.fillStyle='rgba(8,14,18,0.9)';
+    V.fillRect(W*0.06,H*0.10,Math.min(W*0.5,300),42);
+    V.strokeStyle='rgba(159,216,168,0.5)';V.lineWidth=1.5;
+    V.strokeRect(W*0.06,H*0.10,Math.min(W*0.5,300),42);
+    V.fillStyle='rgba(214,240,220,0.95)';
+    V.font='600 '+Math.max(14,Math.min(20,Math.round(W/34)))+'px "Segoe UI",Tahoma,sans-serif';
+    V.textAlign='right';
+    V.fillText(station,W*0.06+Math.min(W*0.5,300)-12,H*0.10+27);
+    V.restore();
+  }
+  // cab window frame
+  V.strokeStyle='rgba(12,20,26,0.98)';V.lineWidth=14;
+  V.strokeRect(7,7,W-14,H-14);
+  document.getElementById('hudSpeed').textContent='السرعة: '+Math.round(speed)+' كم/س';
+  document.getElementById('hudKm').textContent='المسافة: '+Math.round(dist)+' كم';
+}
+
+function drawGlass(){
+  Gl.clearRect(0,0,W,H);
+  var g=Gl.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'rgba(190,220,235,0.05)');
+  g.addColorStop(.5,'rgba(160,200,220,0.015)');
+  g.addColorStop(1,'rgba(190,220,235,0.045)');
+  Gl.fillStyle=g;Gl.fillRect(0,0,W,H);
+  Gl.strokeStyle='rgba(220,240,255,0.12)';Gl.lineWidth=1;
+  Gl.beginPath();Gl.moveTo(W*0.72,0);Gl.lineTo(W*0.52,H);Gl.stroke();
+}
+
+function pos(e){
+  var r=cT.getBoundingClientRect();
+  return (e.clientX-r.left)*(W/r.width);
+}
+cT.addEventListener('pointerdown',function(e){dragging=true;lastX=pos(e);try{cT.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();});
+cT.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  var x=pos(e); dragVel=x-lastX; lastX=x;
+  dist+=dragVel*0.6;
+  e.preventDefault();
+});
+function up(){dragging=false;dragVel=0;}
+cT.addEventListener('pointerup',up);cT.addEventListener('pointercancel',up);cT.addEventListener('pointerleave',up);
+cT.addEventListener('click',function(){whistle();});
+
+var AC=null,master=null,railGain=null;
+function ensureAudio(){
+  if(AC)return true;
+  var Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return false;
+  AC=new Ctx();master=AC.createGain();master.gain.value=0.85;master.connect(AC.destination);
+  var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*0.5;
+  var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=340;bp.Q.value=0.8;
+  var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+  railGain=AC.createGain();railGain.gain.value=0;
+  src.connect(bp);bp.connect(lp);lp.connect(railGain);railGain.connect(master);
+  src.start();
+  // rhythmic clack
+  setInterval(function(){
+    if(!railOn||!AC)return;
+    var now=AC.currentTime;
+    [0,0.11].forEach(function(off){
+      var n=AC.createBufferSource(),l=Math.floor(AC.sampleRate*0.05);
+      var b=AC.createBuffer(1,l,AC.sampleRate),dd=b.getChannelData(0);
+      for(var i=0;i<l;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/l,3);
+      n.buffer=b;
+      var f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=700;
+      var g=AC.createGain();g.gain.value=0.10;
+      n.connect(f);f.connect(g);g.connect(master);n.start(now+off);
+    });
+  },Math.max(180,Math.round(60000/Math.max(40,speed))));
+  return true;
+}
+function setRail(){
+  if(!ensureAudio())return;
+  if(AC.state==='suspended')AC.resume();
+  railGain.gain.cancelScheduledValues(AC.currentTime);
+  railGain.gain.linearRampToValueAtTime(railOn?0.26:0,AC.currentTime+0.7);
+}
+function whistle(){
+  if(!ensureAudio())return;
+  if(AC.state==='suspended')AC.resume();
+  var now=AC.currentTime;
+  [620,880].forEach(function(f,idx){
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(f,now);
+    o.frequency.linearRampToValueAtTime(f*1.06,now+0.5);
+    g.gain.setValueAtTime(0.001,now);
+    g.gain.exponentialRampToValueAtTime(0.14/(idx+1),now+0.10);
+    g.gain.exponentialRampToValueAtTime(0.001,now+1.5);
+    o.connect(g);g.connect(master);o.start(now);o.stop(now+1.6);
+  });
+  whistles++;document.getElementById('whistleCount').textContent='عدد الصفّرات: '+whistles;
+}
+document.getElementById('btnRailOn').addEventListener('click',function(){
+  railOn=true;setRail();document.getElementById('railState').textContent='صوت السكة شغّال.';
+  toast('صوت السكة بدأ');
+});
+document.getElementById('btnRailOff').addEventListener('click',function(){
+  railOn=false;
+  if(AC&&railGain){railGain.gain.cancelScheduledValues(AC.currentTime);railGain.gain.linearRampToValueAtTime(0,AC.currentTime+0.4);}
+  document.getElementById('railState').textContent='صوت السكة مقفول.';
+  toast('صوت السكة وقف');
+});
+document.getElementById('btnWhistle').addEventListener('click',function(){whistle();toast('صفّارة');});
+document.getElementById('btnWhistle2').addEventListener('click',function(){whistle();toast('صفّارة');});
+document.getElementById('btnFaster').addEventListener('click',function(){
+  targetSpeed=Math.min(200,targetSpeed+20);toast('السرعة '+Math.round(targetSpeed));
+});
+document.getElementById('btnSlower').addEventListener('click',function(){
+  targetSpeed=Math.max(0,targetSpeed-20);toast(targetSpeed===0?'القطر وقف':'السرعة '+Math.round(targetSpeed));
+});
+function announce(name){
+  station=name;
+  var log=document.getElementById('stationLog');
+  if(log.querySelector('.muted'))log.innerHTML='';
+  var d=document.createElement('div');
+  var n=new Date();
+  d.textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)+' — '+name+' ('+Math.round(dist)+' كم)';
+  log.insertBefore(d,log.firstChild);
+  toast('المحطة: '+name);
+}
+document.getElementById('btnStation').addEventListener('click',function(){
+  var inp=document.getElementById('stationInput');
+  var v=(inp.value||'').trim();
+  if(!v){toast('اكتب اسم المحطة');return;}
+  announce(v);inp.value='';
+});
+document.getElementById('btnNextStop').addEventListener('click',function(){
+  var pool=['محطة الفجر','محطة النخيل','محطة البحر','محطة القمر','محطة الرجوع'];
+  announce(pool[Math.floor(Math.random()*pool.length)]);
+});
+document.getElementById('btnClearLog').addEventListener('click',function(){
+  document.getElementById('stationLog').innerHTML='<div class="muted">لسه مفيش محطة.</div>';
+  station='';toast('الدفتر اتمسح');
+});
+
+var navBtns=[].slice.call(document.querySelectorAll('#nav button'));
+navBtns.forEach(function(b){
+  b.addEventListener('click',function(){
+    var el=document.getElementById(b.getAttribute('data-go'));
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+    navBtns.forEach(function(x){x.classList.remove('on');});b.classList.add('on');
+  });
+});
+
+function clock(){
+  var n=new Date();
+  document.getElementById('hudTime').textContent='الساعة: '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
+}
+setInterval(clock,15000);clock();
+
+var last=performance.now();
+function loop(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;
+  t+=dt;
+  speed+=(targetSpeed-speed)*Math.min(1,dt*1.4);
+  if(!dragging)dist+=speed*dt*0.02;
+  drawView(dt);
+  drawGlass();
+  requestAnimationFrame(loop);
+}
+resize();
+setTimeout(function(){if(!W||!H)resize();requestAnimationFrame(loop);},30);
+window.__sikka={state:function(){return {speed:Math.round(speed),target:targetSpeed,dist:+dist.toFixed(1),station:station,whistles:whistles,railOn:railOn};}};
+})();
+</script>
+</body>
+</html>
