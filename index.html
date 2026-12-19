@@ -165,7 +165,7 @@ function build(){
   hills.length=0;
   for(var i=0;i<5;i++)hills.push({x:Math.random(),w:0.4+Math.random()*0.5,h:0.10+Math.random()*0.14});
   houses.length=0;
-  for(var j=0;j<26;j++)houses.push({x:Math.random(),y:0.55+Math.random()*0.13,s:0.9+Math.random()*1.5,lit:Math.random()>0.25});
+  for(var j=0;j<26;j++)houses.push({x:Math.random(),y:0.58+Math.random()*0.09,s:1.5+Math.random()*1.6,lit:Math.random()>0.2});
   poles.length=0;
   for(var k=0;k<14;k++)poles.push({x:Math.random()});
   stars.length=0;
@@ -176,7 +176,7 @@ function wrap(v){return v-Math.floor(v);}
 
 function drawView(dt){
   var g=V.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#050810');g.addColorStop(.45,'#0a1420');g.addColorStop(.55,'#0d1a24');g.addColorStop(1,'#060d12');
+  g.addColorStop(0,'#070b16');g.addColorStop(.45,'#0e1a28');g.addColorStop(.55,'#12222e');g.addColorStop(1,'#08121a');
   V.fillStyle=g;V.fillRect(0,0,W,H);
   for(var s=0;s<stars.length;s++){
     var st=stars[s];
@@ -201,8 +201,8 @@ function drawView(dt){
   for(var j=0;j<houses.length;j++){
     var hs=houses[j];
     var x=wrap(hs.x-mv)*W*1.2-W*0.1;
-    var y=hs.y*H, w=30*hs.s, hh2=22*hs.s;
-    V.fillStyle='rgba(9,15,21,0.98)';
+    var y=hs.y*H, w=34*hs.s, hh2=26*hs.s;
+    V.fillStyle='rgba(13,21,29,0.98)';
     V.fillRect(x-w/2,y-hh2,w,hh2);
     V.beginPath();
     V.moveTo(x-w/2-2,y-hh2);V.lineTo(x,y-hh2-6*hs.s);V.lineTo(x+w/2+2,y-hh2);V.closePath();V.fill();
@@ -215,6 +215,11 @@ function drawView(dt){
       V.fillRect(x-w/4,y-hh2+4,Math.max(3,w/4.5),Math.max(3,hh2/3.2));
     }
   }
+  var hz=V.createLinearGradient(0,H*0.50,0,H*0.66);
+  hz.addColorStop(0,'rgba(255,196,130,0)');
+  hz.addColorStop(.65,'rgba(255,196,130,0.10)');
+  hz.addColorStop(1,'rgba(255,196,130,0)');
+  V.fillStyle=hz;V.fillRect(0,H*0.50,W,H*0.16);
   // ground + rails
   V.fillStyle='rgba(6,11,15,1)';V.fillRect(0,H*0.68,W,H*0.32);
   rails=(rails+speed*dt*0.02)%1;
